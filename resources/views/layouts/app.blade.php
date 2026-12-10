@@ -9,12 +9,13 @@
 </head>
 <body>
 <header class="nav">
-    <a class="brand" href="{{ route('home') }}">💬 Chat App</a>
+    <a class="brand" href="{{ route('home') }}">💬 BlueChat</a>
     <nav>
         @auth
             <a href="{{ route('home') }}">Home</a>
             <a href="{{ route('groups.create') }}">New group</a>
-            <a href="{{ route('profile.edit') }}">{{ auth()->user()->name }}</a>
+            <a class="bell" href="{{ route('home') }}" title="Notifications">🔔<span class="count" id="notif-count">0</span></a>
+            <a class="me" href="{{ route('profile.edit') }}">@include('partials.avatar', ['u' => auth()->user(), 'size' => 'sm']) {{ auth()->user()->name }}</a>
             <form method="POST" action="{{ route('logout') }}" class="inline">@csrf
                 <button class="link">Logout</button>
             </form>
@@ -31,6 +32,11 @@
     @endif
     @yield('content')
 </main>
+<div id="toasts"></div>
+@auth
+    <script>window.NOTIFY_URL = @json(route('notifications.poll'));</script>
+    <script src="{{ asset('js/notify.js') }}"></script>
+@endauth
 <script src="{{ asset('js/chat.js') }}"></script>
 </body>
 </html>

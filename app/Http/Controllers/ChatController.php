@@ -32,7 +32,12 @@ class ChatController extends Controller
         $this->guard($conversation);
         $me = auth()->user();
 
-        $msgs = $conversation->messages()->with('user')->orderByDesc('id')->limit(300)->get()
+        // Opening the chat = the other person's messages are now "seen"
+        $conversation->messages()
+            ->where('user_id', '!=', $me->id)->whereNull('read_at')
+            ->update(['read_at' => now()]);
+
+        $msgs = $conversation->messages()->with('user.profile')->orderByDesc('id')->limit(300)->get()
             ->reverse()->values()
             ->map(fn ($m) => $m->payload($me));
 

@@ -16,7 +16,7 @@
         <h3>Members</h3>
         @foreach ($members as $m)
             <div class="row">
-                <span>{{ $m->name }} @if ($m->pivot->role === 'admin')<span class="badge">admin</span>@endif</span>
+                <span class="who">@include('partials.avatar', ['u' => $m, 'size' => 'sm']) {{ $m->name }} @if ($m->pivot->role === 'admin')<span class="badge">admin</span>@endif</span>
                 @if ($isAdmin && $m->id !== $me->id)
                     <form method="POST" action="{{ route('groups.members.remove', [$group, $m]) }}" class="inline"
                           onsubmit="return confirm('Remove {{ e($m->name) }}?')">@csrf @method('DELETE')

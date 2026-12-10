@@ -32,7 +32,7 @@ class GroupController extends Controller
         $me = auth()->user();
         abort_unless($group->hasMember($me), 403);
 
-        $members = $group->members()->orderBy('name')->get();
+        $members = $group->members()->with('profile')->orderBy('name')->get();
         $isAdmin = $group->isAdmin($me);
 
         return view('groups.show', compact('group', 'members', 'isAdmin', 'me'));

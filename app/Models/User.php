@@ -24,4 +24,15 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Group::class, 'group_members')->withPivot('role')->withTimestamps();
     }
+
+    public function avatarUrl(): ?string
+    {
+        $path = $this->profile?->avatar;
+        return $path ? asset('storage/' . $path) : null;
+    }
+
+    public function initial(): string
+    {
+        return mb_strtoupper(mb_substr($this->name, 0, 1));
+    }
 }

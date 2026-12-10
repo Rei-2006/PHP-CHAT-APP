@@ -2,8 +2,11 @@
 @section('title', $user->name)
 @section('content')
 <div class="card narrow">
-    <h2>{{ $user->name }}</h2>
-    <p class="muted">{{ $user->email }}</p>
+    <div class="profile-head">
+        @include('partials.avatar', ['u' => $user, 'size' => 'lg'])
+        <h2 style="margin:10px 0 0">{{ $user->name }}</h2>
+        <p class="muted" style="margin:2px 0 0">{{ $user->email }}</p>
+    </div>
     @if ($profile)
         @if ($profile->bio)<p>{{ $profile->bio }}</p>@endif
         @if ($profile->location)<p>📍 {{ $profile->location }}</p>@endif

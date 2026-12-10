@@ -10,6 +10,17 @@
     let last = null;
     let firstLoad = true;
 
+    function avatar(m) {
+        if (m.avatar) {
+            const img = document.createElement('img');
+            img.className = 'avatar sm'; img.src = m.avatar; img.alt = m.sender;
+            return img;
+        }
+        const s = document.createElement('span');
+        s.className = 'avatar sm'; s.textContent = m.initial;
+        return s;
+    }
+
     function render(items) {
         const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
         list.replaceChildren();
@@ -17,6 +28,9 @@
         items.forEach(m => {
             const el = document.createElement('div');
             el.className = 'msg' + (m.mine ? ' mine' : '');
+
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
 
             const head = document.createElement('div');
             head.className = 'meta';
@@ -40,7 +54,16 @@
             body.className = 'body';
             body.textContent = m.body; // textContent => no XSS
 
-            el.append(head, body);
+            bubble.append(head, body);
+
+            if (m.status) { // only on my own messages: Sent / Seen
+                const st = document.createElement('div');
+                st.className = 'status' + (m.seen ? ' seen' : '');
+                st.textContent = m.status;
+                bubble.append(st);
+            }
+
+            el.append(avatar(m), bubble);
             list.append(el);
         });
 
@@ -62,14 +85,23 @@
         const body = input.value.trim();
         if (!body) return;
         input.value = '';
-        await fetch(box.dataset.send, { method: 'POST', headers, body: JSON.stringify({ body }) });
+        try {
+            const r = await fetch(box.dataset.send, { method: 'POST', headers, body: JSON.stringify({ body }) });
+            if (!r.ok) throw new Error('send failed');
+            window.toast && window.toast('Message sent ✓', '', 'ok'); // alert when a message is sent
+        } catch (e) {
+            input.value = body; // give the text back so nothing is lost
+            window.toast && window.toast('Message not sent', 'Please check your connection and try again.', 'err');
+            return;
+        }
         firstLoad = true; // jump to my new message
         load();
     }
 
     async function remove(id) {
         if (!confirm('Delete this message?')) return;
-        await fetch(box.dataset.delete.replace('__ID__', id), { method: 'DELETE', headers });
+        const r = await fetch(box.dataset.delete.replace('__ID__', id), { method: 'DELETE', headers });
+        if (r.ok) window.toast && window.toast('Message deleted', '', 'ok');
         load();
     }
 

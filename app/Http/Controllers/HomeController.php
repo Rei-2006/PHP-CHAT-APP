@@ -16,10 +16,10 @@ class HomeController extends Controller
 
         $chats = ChatConversation::where('user_one_id', $me->id)
             ->orWhere('user_two_id', $me->id)
-            ->with(['userOne', 'userTwo'])
+            ->with(['userOne.profile', 'userTwo.profile'])
             ->latest('updated_at')->get();
 
-        $users = User::where('id', '!=', $me->id)
+        $users = User::with('profile')->where('id', '!=', $me->id)
             ->when($q !== '', fn ($x) => $x->where(fn ($w) => $w
                 ->where('name', 'like', "%{$q}%")->orWhere('email', 'like', "%{$q}%")))
             ->orderBy('name')->limit(30)->get();

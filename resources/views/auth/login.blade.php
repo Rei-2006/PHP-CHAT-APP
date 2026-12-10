@@ -2,7 +2,7 @@
 @section('title', 'Login')
 @section('content')
 <div class="card narrow">
-    <h2>Login</h2>
+    <div class="auth-hero"><div class="logo">💬</div><h2>Welcome back</h2></div>
     <form method="POST" action="{{ route('login') }}">@csrf
         <label>Email <input type="email" name="email" value="{{ old('email') }}" required autofocus></label>
         <label>Password <input type="password" name="password" required></label>

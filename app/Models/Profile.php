@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Profile extends Model
 {
-    protected $fillable = ['user_id', 'bio', 'phone', 'location', 'birthday'];
+    protected $fillable = ['user_id', 'bio', 'phone', 'location', 'birthday', 'avatar'];
     protected $casts = ['birthday' => 'date'];
 
     public function user() { return $this->belongsTo(User::class); }
