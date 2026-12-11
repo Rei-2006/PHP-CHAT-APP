@@ -9,6 +9,15 @@
     const headers = { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf, 'Content-Type': 'application/json' };
     let last = null;
     let firstLoad = true;
+    let items = [];
+
+    // Day Month Year + time, in the viewer's own timezone (e.g. 11 Dec 2026, 14:35)
+    function stamp(iso) {
+        const d = iso ? new Date(iso) : new Date();
+        const date = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+        const time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+        return date + ', ' + time;
+    }
 
     function avatar(m) {
         if (m.avatar) {
@@ -21,11 +30,12 @@
         return s;
     }
 
-    function render(items) {
+    function render(list_) {
+        items = list_;
         const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
         list.replaceChildren();
 
-        items.forEach(m => {
+        list_.forEach(m => {
             const el = document.createElement('div');
             el.className = 'msg' + (m.mine ? ' mine' : '');
 
@@ -37,7 +47,7 @@
             const name = document.createElement('strong');
             name.textContent = m.sender;
             const time = document.createElement('span');
-            time.textContent = ' · ' + m.time;
+            time.textContent = ' · ' + stamp(m.created_at);
             head.append(name, time);
 
             if (m.can_delete) {
@@ -85,16 +95,28 @@
         const body = input.value.trim();
         if (!body) return;
         input.value = '';
+
+        // Show my message instantly with the current date/time, before the server answers
+        const me = items.find(m => m.mine) || {};
+        render(items.concat([{
+            id: 'tmp', sender: me.sender || 'You', avatar: me.avatar || null,
+            initial: me.initial || 'Y', body, created_at: new Date().toISOString(),
+            mine: true, can_delete: false, status: 'Sending…', seen: false,
+        }]));
+        list.scrollTop = list.scrollHeight;
+
         try {
             const r = await fetch(box.dataset.send, { method: 'POST', headers, body: JSON.stringify({ body }) });
             if (!r.ok) throw new Error('send failed');
-            window.toast && window.toast('Message sent ✓', '', 'ok'); // alert when a message is sent
+            window.toast && window.toast('Message sent ✓', '', 'ok');
         } catch (e) {
             input.value = body; // give the text back so nothing is lost
+            render(items.filter(m => m.id !== 'tmp'));
             window.toast && window.toast('Message not sent', 'Please check your connection and try again.', 'err');
             return;
         }
         firstLoad = true; // jump to my new message
+        last = null;
         load();
     }
 
@@ -111,5 +133,5 @@
     });
 
     load();
-    setInterval(load, 2000); // AJAX polling every 2 seconds
+    setInterval(load, 1000); // AJAX polling every 1 second
 })();

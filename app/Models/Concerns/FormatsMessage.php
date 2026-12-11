@@ -18,6 +18,7 @@ trait FormatsMessage
             'initial'    => $this->user->initial(),
             'body'       => $this->body,
             'time'       => $this->created_at->format('d M Y, H:i'),
+            'created_at' => $this->created_at->toIso8601String(), // NEW
             'mine'       => $mine,
             'can_delete' => $mine || $canModerate,
             'status'     => $status,   // "✓ Sent" / "✓✓ Seen ..."

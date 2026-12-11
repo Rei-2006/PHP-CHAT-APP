@@ -9,7 +9,7 @@
 </head>
 <body>
 <header class="nav">
-    <a class="brand" href="{{ route('home') }}">💬 BlueChat</a>
+    <a class="brand" href="{{ route('home') }}">💬 CHAT APP</a>
     <nav>
         @auth
             <a href="{{ route('home') }}">Home</a>
